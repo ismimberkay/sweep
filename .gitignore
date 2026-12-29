@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+target/
+dist-portable/
+bin/
+src-tauri/gen/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log
+*.local
+.env
+.env.*

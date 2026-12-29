@@ -179,6 +179,23 @@
         "name": "Electron Local Storage / IndexedDB / Cookies",
         "reason": "Hard-blocked by Sweep core guard; clearing logs out of all accounts and wipes local app drafts and settings."
       }
+    },
+    "updates": {
+      "title": "Software Updates",
+      "subtitle": "Check GitHub Releases for newer versions of Sweep. No automatic downloads or telemetry.",
+      "currentVersion": "Current version: v{{version}}",
+      "checkButton": "Check for Updates",
+      "checking": "Checking…",
+      "upToDate": "Up to date",
+      "upToDateDesc": "You are running the latest version (v{{version}}).",
+      "updateAvailable": "Update available",
+      "updateAvailableDesc": "Sweep v{{latest}} is available (you have v{{current}}).",
+      "publishedAt": "Published {{date}}",
+      "openRelease": "View Release",
+      "noRelease": "No release published",
+      "noReleaseDesc": "No published GitHub release was found for this repository yet.",
+      "error": "Check failed",
+      "openReleaseError": "Could not open release link: {{message}}"
     }
   },
   "dryRun": {

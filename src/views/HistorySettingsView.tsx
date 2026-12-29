@@ -1,9 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FolderPlus, History, Lock, Plus, Save, ShieldAlert, Trash2 } from "lucide-react";
-import type { AppConfig, AppLocale, CleanReceipt } from "../types/sweep";
+import {
+  AlertCircle,
+  ArrowUpCircle,
+  CheckCircle2,
+  ExternalLink,
+  FolderPlus,
+  History,
+  Info,
+  Lock,
+  Plus,
+  RefreshCw,
+  Save,
+  ShieldAlert,
+  Trash2,
+} from "lucide-react";
+import type { AppConfig, AppLocale, CleanReceipt, UpdateCheckResult } from "../types/sweep";
 import { formatBytes, formatDateTime } from "../lib/format";
-import { isTauriRuntime, pickDirectoryDialog } from "../lib/tauri";
+import {
+  APP_VERSION,
+  checkForUpdates,
+  isTauriRuntime,
+  openReleaseUrl,
+  pickDirectoryDialog,
+} from "../lib/tauri";
 import { MiddleEllipsisPath } from "../components/MiddleEllipsisPath";
 
 export interface HistorySettingsViewProps {
@@ -24,19 +44,62 @@ export function HistorySettingsView({
   const [workspaceInput, setWorkspaceInput] = useState("");
   const [whitelistInput, setWhitelistInput] = useState("");
   const [savedNotice, setSavedNotice] = useState(false);
+  const [checkingUpdates, setCheckingUpdates] = useState(false);
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [openReleaseError, setOpenReleaseError] = useState<string | null>(null);
   const saveTimerRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
     setDraft(config);
   }, [config]);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       if (saveTimerRef.current !== null) {
         window.clearTimeout(saveTimerRef.current);
       }
     };
   }, []);
+
+  const handleCheckUpdates = async () => {
+    setCheckingUpdates(true);
+    setOpenReleaseError(null);
+    try {
+      const result = await checkForUpdates();
+      if (mountedRef.current) {
+        setUpdateResult(result);
+      }
+    } catch (err) {
+      if (mountedRef.current) {
+        setUpdateResult({
+          status: "error",
+          currentVersion: APP_VERSION,
+          latestVersion: null,
+          releaseUrl: null,
+          publishedAt: null,
+          message: err instanceof Error ? err.message : String(err),
+        });
+      }
+    } finally {
+      if (mountedRef.current) {
+        setCheckingUpdates(false);
+      }
+    }
+  };
+
+  const handleOpenRelease = async (url: string) => {
+    setOpenReleaseError(null);
+    try {
+      await openReleaseUrl(url);
+    } catch (err) {
+      if (mountedRef.current) {
+        setOpenReleaseError(err instanceof Error ? err.message : String(err));
+      }
+    }
+  };
 
   const addWorkspace = (value: string) => {
     const trimmed = value.trim();
@@ -369,6 +432,117 @@ export function HistorySettingsView({
                 </p>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section className="sw-panel space-y-3 p-4 xl:col-span-2">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <RefreshCw size={15} style={{ color: "var(--acc-fg)" }} aria-hidden="true" />
+                <h2 className="text-[15px] font-semibold" style={{ color: "var(--ink-1)" }}>
+                  {t("historySettings.updates.title")}
+                </h2>
+                <span className="sw-badge sw-badge-neutral font-mono tabular">
+                  {t("historySettings.updates.currentVersion", {
+                    version: updateResult?.currentVersion ?? APP_VERSION,
+                  })}
+                </span>
+              </div>
+              <p className="text-[12.5px]" style={{ color: "var(--ink-2)" }}>
+                {t("historySettings.updates.subtitle")}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="sw-btn"
+              disabled={checkingUpdates}
+              onClick={handleCheckUpdates}
+            >
+              <RefreshCw
+                size={14}
+                className={checkingUpdates ? "animate-spin" : undefined}
+                aria-hidden="true"
+              />
+              <span>
+                {checkingUpdates
+                  ? t("historySettings.updates.checking")
+                  : t("historySettings.updates.checkButton")}
+              </span>
+            </button>
+          </div>
+
+          <div aria-live="polite" className="space-y-2">
+            {updateResult && (
+              <div className="sw-raised flex flex-wrap items-center justify-between gap-3 p-3">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {updateResult.status === "up_to_date" && (
+                      <span className="sw-badge sw-badge-ok">
+                        <CheckCircle2 size={12} aria-hidden="true" />
+                        <span>{t("historySettings.updates.upToDate")}</span>
+                      </span>
+                    )}
+                    {updateResult.status === "update_available" && (
+                      <span className="sw-badge sw-badge-acc">
+                        <ArrowUpCircle size={12} aria-hidden="true" />
+                        <span>{t("historySettings.updates.updateAvailable")}</span>
+                      </span>
+                    )}
+                    {updateResult.status === "no_release" && (
+                      <span className="sw-badge sw-badge-neutral">
+                        <Info size={12} aria-hidden="true" />
+                        <span>{t("historySettings.updates.noRelease")}</span>
+                      </span>
+                    )}
+                    {updateResult.status === "error" && (
+                      <span className="sw-badge sw-badge-err">
+                        <AlertCircle size={12} aria-hidden="true" />
+                        <span>{t("historySettings.updates.error")}</span>
+                      </span>
+                    )}
+                    {updateResult.publishedAt && (
+                      <span className="text-[11.5px]" style={{ color: "var(--ink-3)" }}>
+                        {t("historySettings.updates.publishedAt", {
+                          date: formatDateTime(updateResult.publishedAt, locale),
+                        })}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[12.5px]" style={{ color: "var(--ink-2)" }}>
+                    {updateResult.status === "up_to_date"
+                      ? t("historySettings.updates.upToDateDesc", {
+                          version: updateResult.currentVersion,
+                        })
+                      : updateResult.status === "update_available"
+                        ? t("historySettings.updates.updateAvailableDesc", {
+                            latest: updateResult.latestVersion ?? "",
+                            current: updateResult.currentVersion,
+                          })
+                        : updateResult.status === "no_release"
+                          ? t("historySettings.updates.noReleaseDesc")
+                          : updateResult.message}
+                  </p>
+                </div>
+
+                {updateResult.status === "update_available" && updateResult.releaseUrl && (
+                  <button
+                    type="button"
+                    className="sw-btn sw-btn-soft-acc sw-btn-sm shrink-0"
+                    onClick={() => handleOpenRelease(updateResult.releaseUrl!)}
+                  >
+                    <ExternalLink size={13} aria-hidden="true" />
+                    <span>{t("historySettings.updates.openRelease")}</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {openReleaseError && (
+              <p className="text-[12px]" style={{ color: "var(--err-fg)" }}>
+                {t("historySettings.updates.openReleaseError", { message: openReleaseError })}
+              </p>
+            )}
           </div>
         </section>
       </div>

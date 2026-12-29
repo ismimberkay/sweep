@@ -179,6 +179,23 @@
         "name": "Electron Local Storage / IndexedDB / Cookies",
         "reason": "Sweep çekirdek koruması tarafından sert kilitlidir; temizlenmesi tüm hesaplardan çıkış yaptırır ve yerel taslak/ayar verilerini siler."
       }
+    },
+    "updates": {
+      "title": "Yazılım Güncellemeleri",
+      "subtitle": "Sweep'in daha yeni sürümleri için GitHub Releases üzerinden kontrol edin. Otomatik indirme veya telemetri yoktur.",
+      "currentVersion": "Mevcut sürüm: v{{version}}",
+      "checkButton": "Güncellemeleri Kontrol Et",
+      "checking": "Kontrol ediliyor…",
+      "upToDate": "Güncel",
+      "upToDateDesc": "En güncel sürümü kullanıyorsunuz (v{{version}}).",
+      "updateAvailable": "Güncelleme mevcut",
+      "updateAvailableDesc": "Sweep v{{latest}} yayınlandı (mevcut sürümünüz v{{current}}).",
+      "publishedAt": "Yayın tarihi: {{date}}",
+      "openRelease": "Sürümü Görüntüle",
+      "noRelease": "Yayınlanmış sürüm yok",
+      "noReleaseDesc": "Bu depo için henüz yayınlanmış bir GitHub sürümü bulunamadı.",
+      "error": "Kontrol başarısız",
+      "openReleaseError": "Sürüm bağlantısı açılamadı: {{message}}"
     }
   },
   "dryRun": {

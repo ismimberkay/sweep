@@ -171,6 +171,41 @@ fn percent_encode_query(input: &str) -> String {
     encoded
 }
 
+use crate::updater::{
+    check_for_updates as run_update_check, sanitize_release_url_for_repo, UpdateCheckResult,
+    DEFAULT_GITHUB_REPO,
+};
+
+fn open_url_in_browser(url: &str) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", url])
+            .creation_flags(0x08000000)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        Command::new("open")
+            .arg(url)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    {
+        Command::new("xdg-open")
+            .arg(url)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+
+    Ok(())
+}
+
 #[tauri::command]
 pub fn search_item_on_web(item_name: String, locale: String) -> Result<String, String> {
     let cleaned: String = item_name
@@ -195,31 +230,19 @@ pub fn search_item_on_web(item_name: String, locale: String) -> Result<String, S
         percent_encode_query(&query)
     );
 
-    #[cfg(target_os = "windows")]
-    {
-        use std::os::windows::process::CommandExt;
-        Command::new("rundll32")
-            .args(["url.dll,FileProtocolHandler", &url])
-            .creation_flags(0x08000000)
-            .spawn()
-            .map_err(|e| e.to_string())?;
-    }
-
-    #[cfg(target_os = "macos")]
-    {
-        Command::new("open")
-            .arg(&url)
-            .spawn()
-            .map_err(|e| e.to_string())?;
-    }
-
-    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    {
-        Command::new("xdg-open")
-            .arg(&url)
-            .spawn()
-            .map_err(|e| e.to_string())?;
-    }
+    open_url_in_browser(&url)?;
 
     Ok(url)
+}
+
+#[tauri::command]
+pub async fn check_for_updates() -> Result<UpdateCheckResult, String> {
+    Ok(run_update_check(env!("CARGO_PKG_VERSION"), None).await)
+}
+
+#[tauri::command]
+pub fn open_release_url(url: String) -> Result<(), String> {
+    let safe_url = sanitize_release_url_for_repo(Some(url), DEFAULT_GITHUB_REPO)
+        .ok_or_else(|| "Invalid or untrusted GitHub release URL".to_string())?;
+    open_url_in_browser(&safe_url)
 }

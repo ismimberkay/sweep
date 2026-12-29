@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { open } from "@tauri-apps/plugin-dialog";
+import packageJson from "../../package.json";
 import type {
   AppConfig,
   AppLocale,
@@ -13,7 +14,13 @@ import type {
   ScanProgressEvent,
   ScanSummary,
   SystemOverview,
+  UpdateCheckResult,
 } from "../types/sweep";
+
+export const APP_VERSION = packageJson.version;
+
+const ALLOWED_RELEASE_URL_RE =
+  /^https:\/\/github\.com\/ismimberkay\/sweep\/releases\/(?:latest|tag\/[A-Za-z0-9._+-]+(?:%[2][Bb][A-Za-z0-9._+-]*)*|download\/[A-Za-z0-9._+-]+(?:%[2][Bb][A-Za-z0-9._+-]*)*\/[A-Za-z0-9._+-]+)$/;
 import {
   getMockPlatform,
   mockExecuteClean,
@@ -162,4 +169,37 @@ export async function pickDirectoryDialog(): Promise<string | null> {
     return typeof selected === "string" ? selected : null;
   }
   return null;
+}
+
+export async function checkForUpdates(): Promise<UpdateCheckResult> {
+  if (isTauriRuntime()) {
+    return invoke<UpdateCheckResult>("check_for_updates");
+  }
+  return {
+    status: "no_release",
+    currentVersion: APP_VERSION,
+    latestVersion: null,
+    releaseUrl: null,
+    publishedAt: null,
+    message: "No published GitHub release was found yet.",
+  };
+}
+
+export async function openReleaseUrl(url: string): Promise<void> {
+  const trimmed = url.trim();
+  if (isTauriRuntime()) {
+    await invoke("open_release_url", { url: trimmed });
+    return;
+  }
+  if (
+    !ALLOWED_RELEASE_URL_RE.test(trimmed) ||
+    trimmed.includes("..") ||
+    trimmed.includes("\\") ||
+    trimmed.includes("@")
+  ) {
+    throw new Error("Invalid or untrusted GitHub release URL");
+  }
+  if (typeof window !== "undefined" && typeof window.open === "function") {
+    window.open(trimmed, "_blank", "noopener,noreferrer");
+  }
 }

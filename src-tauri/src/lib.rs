@@ -1,9 +1,10 @@
 pub mod commands;
+pub mod updater;
 
 use commands::{
-    cancel_scan, execute_clean_batch, get_history, get_settings, get_system_overview,
-    preview_dry_run, reveal_in_file_manager, search_item_on_web, start_scan, update_settings,
-    SweepAppState,
+    cancel_scan, check_for_updates, execute_clean_batch, get_history, get_settings,
+    get_system_overview, open_release_url, preview_dry_run, reveal_in_file_manager,
+    search_item_on_web, start_scan, update_settings, SweepAppState,
 };
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -29,6 +30,8 @@ pub fn run() {
             update_settings,
             reveal_in_file_manager,
             search_item_on_web,
+            check_for_updates,
+            open_release_url,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Sweep application");

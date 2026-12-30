@@ -297,9 +297,6 @@ export function App() {
       setAppError(null);
       const updated = await updateSettings({ ...config, dormancy_days: days });
       setConfig(updated);
-      if (scanSummary) {
-        await runScanProfile(scanSummary.profile, updated);
-      }
     } catch (err) {
       setAppError(toErrorMessage(err));
     }

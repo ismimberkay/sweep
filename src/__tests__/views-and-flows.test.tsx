@@ -286,10 +286,30 @@ describe("ExplorerView", () => {
     // Reset risk filter to All Risks
     fireEvent.click(within(riskGroup).getByRole("button", { name: "All Risks" }));
 
-    // Dormancy pill callback
+    // Dormancy pill callback & age filtering
     const dormancyGroup = screen.getByRole("group", { name: "Dormancy" });
     fireEvent.click(within(dormancyGroup).getByRole("button", { name: "30d" }));
     expect(onDormancyDaysChange).toHaveBeenCalledWith(30);
+    expect(screen.getByText("old-cli / target")).toBeInTheDocument();
+    expect(screen.getByText("Hugging Face · Qwen/Qwen2.5-7B")).toBeInTheDocument();
+    expect(screen.queryByText("Windows Temp")).not.toBeInTheDocument();
+    expect(screen.queryByText("wip-app / node_modules")).not.toBeInTheDocument();
+
+    // Reset dormancy filter back to All
+    fireEvent.click(within(dormancyGroup).getByRole("button", { name: "All" }));
+    expect(screen.getByText("Windows Temp")).toBeInTheDocument();
+
+    // Size sorting defaults to descending (largest first) and toggles to ascending
+    const getRowOrder = () =>
+      screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => row.textContent ?? "");
+    expect(getRowOrder()[0]).toContain("Hugging Face · Qwen/Qwen2.5-7B");
+    fireEvent.click(screen.getByRole("button", { name: /Sort by size \(smallest first\)/i }));
+    expect(getRowOrder()[0]).toContain("Windows Temp");
+    fireEvent.click(screen.getByRole("button", { name: /Sort by size \(largest first\)/i }));
+    expect(getRowOrder()[0]).toContain("Hugging Face · Qwen/Qwen2.5-7B");
 
     // Reveal Folder & Search on Web pair on Windows Temp row
     fireEvent.click(screen.getByRole("button", { name: "Reveal folder: Windows Temp" }));

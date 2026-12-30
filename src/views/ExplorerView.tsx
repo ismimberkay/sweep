@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
   FolderOpen,
   GitBranch,
   Globe,
@@ -76,6 +78,8 @@ export function ExplorerView({
     onCategoryChange?.(cat);
   };
   const [riskFilter, setRiskFilter] = useState<RiskTier | "all">("all");
+  const [minAgeDays, setMinAgeDays] = useState<number | null>(null);
+  const [sizeSort, setSizeSort] = useState<"desc" | "asc">("desc");
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
   const checkKey = (key: string) => i18n.exists(key);
@@ -101,11 +105,14 @@ export function ExplorerView({
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return items.filter((item) => {
+    const matched = items.filter((item) => {
       if (activeCategory !== "all" && item.category !== activeCategory) {
         return false;
       }
       if (riskFilter !== "all" && item.risk_tier !== riskFilter) {
+        return false;
+      }
+      if (minAgeDays !== null && item.modified_days_ago < minAgeDays) {
         return false;
       }
       if (q.length > 0) {
@@ -117,7 +124,11 @@ export function ExplorerView({
       }
       return true;
     });
-  }, [items, activeCategory, riskFilter, searchQuery, dormancyDays, t, i18n]);
+    return matched.sort((a, b) => {
+      const diff = sizeSort === "desc" ? b.size_bytes - a.size_bytes : a.size_bytes - b.size_bytes;
+      return diff !== 0 ? diff : a.name.localeCompare(b.name);
+    });
+  }, [items, activeCategory, riskFilter, minAgeDays, sizeSort, searchQuery, dormancyDays, t, i18n]);
 
   const getCategoryTriState = (cat: CleanCategory | "all"): TriState => {
     const matching =
@@ -347,14 +358,32 @@ export function ExplorerView({
               <span className="px-1.5 text-[11.5px] font-medium" style={{ color: "var(--ink-2)" }}>
                 {t("explorer.dormancyLabel")}:
               </span>
+              <button
+                type="button"
+                aria-pressed={minAgeDays === null}
+                onClick={() => setMinAgeDays(null)}
+                className={
+                  minAgeDays === null
+                    ? "sw-btn sw-btn-soft-acc sw-btn-xs"
+                    : "sw-btn sw-btn-ghost sw-btn-xs"
+                }
+              >
+                {t("explorer.dormancyAll")}
+              </button>
               {DORMANCY_OPTIONS.map((days) => (
                 <button
                   key={days}
                   type="button"
-                  aria-pressed={dormancyDays === days}
-                  onClick={() => onDormancyDaysChange(days)}
+                  aria-pressed={minAgeDays === days}
+                  onClick={() => {
+                    const next = minAgeDays === days ? null : days;
+                    setMinAgeDays(next);
+                    if (next !== null) {
+                      onDormancyDaysChange(next);
+                    }
+                  }}
                   className={
-                    dormancyDays === days
+                    minAgeDays === days
                       ? "sw-btn sw-btn-soft-acc sw-btn-xs"
                       : "sw-btn sw-btn-ghost sw-btn-xs"
                   }
@@ -398,7 +427,34 @@ export function ExplorerView({
                     <th className="px-2 py-2.5">{t("explorer.colItem")}</th>
                     <th className="hidden px-2 py-2.5 lg:table-cell">{t("explorer.colCategory")}</th>
                     <th className="px-2 py-2.5">{t("explorer.colRisk")}</th>
-                    <th className="whitespace-nowrap px-3 py-2.5 text-right">{t("explorer.colSize")}</th>
+                    <th
+                      className="whitespace-nowrap px-3 py-2.5 text-right"
+                      aria-sort={sizeSort === "desc" ? "descending" : "ascending"}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setSizeSort((prev) => (prev === "desc" ? "asc" : "desc"))}
+                        className="inline-flex items-center justify-end gap-1 font-semibold transition-colors hover:opacity-80"
+                        style={{ color: "var(--ink-1)" }}
+                        title={
+                          sizeSort === "desc"
+                            ? t("explorer.sortSizeAsc")
+                            : t("explorer.sortSizeDesc")
+                        }
+                        aria-label={
+                          sizeSort === "desc"
+                            ? t("explorer.sortSizeAsc")
+                            : t("explorer.sortSizeDesc")
+                        }
+                      >
+                        <span>{t("explorer.colSize")}</span>
+                        {sizeSort === "desc" ? (
+                          <ArrowDown size={13} aria-hidden="true" />
+                        ) : (
+                          <ArrowUp size={13} aria-hidden="true" />
+                        )}
+                      </button>
+                    </th>
                     <th className="whitespace-nowrap px-3 py-2.5 text-right">{t("explorer.colActions")}</th>
                   </tr>
                 </thead>

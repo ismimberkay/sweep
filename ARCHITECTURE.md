@@ -4,7 +4,7 @@
 - **Name:** `Sweep`
 - **Version:** `1.0.0`
 - **Identifier:** `app.sweep.cleaner`
-- **Author:** Berkay Manci (`ismimberkay`)
+- **Author:** Berkay (`ismimberkay`)
 - **Target Platforms:** Cross-platform (**Windows 10/11, macOS 13.3+, and Linux x64/arm64**) desktop app + companion `--json` CLI (`sweep-cli`)
 - **Stack:** Multi-crate **Rust Workspace (`sweep-core`, `sweep-cli`, `src-tauri`) + Tauri v2 + React 19 + TypeScript (`strict: true`) + Vite + Tailwind CSS v4**
 - **Core Purpose:** Local-only cross-platform system, developer, and AI cache cleaner that discovers OS temp/shader/crash/browser caches, dormant project build artifacts (`target`, `node_modules`, `.venv`, `.next`, `.gradle`, `bin/obj`), local AI model caches (Hugging Face, Ollama, LM Studio), and orphaned application folders across Windows, macOS, and Linux—reclaiming disk space safely with Dry-Run previews, Git dirty/clean & dormancy guards, and non-destructive OS Trash (`Recycle Bin` / `macOS Trash` / `XDG Trash`) moves with session manifests.

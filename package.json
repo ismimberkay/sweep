@@ -4,6 +4,10 @@
   "version": "1.0.0",
   "author": "ismimberkay",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ismimberkay/sweep.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

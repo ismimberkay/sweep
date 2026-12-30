@@ -1,8 +1,9 @@
 # Sweep
 
+[![CI](https://github.com/ismimberkay/sweep/actions/workflows/ci.yml/badge.svg)](https://github.com/ismimberkay/sweep/actions/workflows/ci.yml)
 [![Stack](https://img.shields.io/badge/Rust%20%2B%20TypeScript-Tauri%20v2-EA580C?style=flat-square)](#setup--build)
-[![Local-Only](https://img.shields.io/badge/Network-Local--Only%20%7C%20Zero%20Telemetry-0D9488?style=flat-square)](#data--privacy)
-[![Version](https://img.shields.io/badge/Release-v1.0.0-2563EB?style=flat-square)](#features)
+[![Local-First](https://img.shields.io/badge/Network-Local--First%20%7C%20Zero%20Telemetry-0D9488?style=flat-square)](#data--privacy)
+[![Version: v1.0.0](https://img.shields.io/badge/Version-v1.0.0-2563EB?style=flat-square)](https://github.com/ismimberkay/sweep/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-475569?style=flat-square)](#license)
 
 <p align="center">
@@ -12,9 +13,9 @@
 
 **A cross-platform system, developer, and AI cache cleaner that pairs Dry-Run byte previews with Git dormancy guards and native OS Trash moves—reclaiming disk space without risking credentials or active repositories.**
 
-Built with **Rust**, **Tauri v2**, **React 19**, **TypeScript**, and **Tailwind CSS v4**, Sweep runs natively on **Windows 10/11**, **macOS 13.3+**, and **Linux x64/arm64** alongside a scriptable `sweep-cli` binary. All filesystem scanning, Git status checks, and cleanup receipts execute locally on-device; nothing leaves the machine.
+Built with **Rust**, **Tauri v2**, **React 19**, **TypeScript**, and **Tailwind CSS v4**, Sweep runs natively on **Windows 10/11**, **macOS 13.3+**, and **Linux x64/arm64** alongside a scriptable `sweep-cli` binary. All filesystem scanning, Git status checks, and cleanup receipts work completely offline on-device; network access is used only for optional manual update checks against GitHub Releases (or when you click **Search** on an item).
 
-> **Quick Start:** Run `npm install` then `npx tauri dev` inside the repository root to launch the desktop app, or run `cargo run -p sweep-cli -- scan --workspace-only --json` for a workspace-scoped JSON report.
+> **Quick Start:** Download prebuilt binaries from [GitHub Releases](https://github.com/ismimberkay/sweep/releases/latest), or run `npm install` then `npx tauri dev` inside the repository root to launch the desktop app (or `cargo run -p sweep-cli -- scan --workspace-only --json` for a workspace-scoped JSON report).
 
 ---
 
@@ -126,6 +127,7 @@ When `--json` is passed and an error occurs (such as omitting `--confirm DELETE`
 | **System Telemetry (`sysinfo`)** | Mounted disk usage, OS version, host name, CPU brand, RAM | Refreshed on overview load |
 | **Installed App Hints (OS local)** | App names from standard install paths, Start Menu, `.desktop`, and Uninstall registry | Collected per scan |
 | **Local Config & Journal (`sweep/`)** | `settings.json` (rules/whitelist) and `sessions.json` (up to 200 cleanup receipts) | Persisted on disk in local app data |
+| **GitHub Releases API** (`api.github.com/repos/ismimberkay/sweep/releases/latest`) | Latest release tag and notes only on manual update check in Settings (`8 s` timeout, `512 KB` response cap; release URLs allowlisted to `https://github.com/ismimberkay/sweep/releases/*`) | None (fetched on demand only) |
 
 | Permission | Why it is needed |
 | :--- | :--- |
@@ -133,7 +135,7 @@ When `--json` is passed and an error occurs (such as omitting `--confirm DELETE`
 | **Tauri `dialog:default`** | Native folder picker for adding custom workspace scan roots in History & Safety settings |
 | **Native OS Trash (`trash` crate), File Manager & Web Lookup** | Moving selected items to Recycle Bin / macOS Trash / XDG Trash, revealing folders, and opening user-triggered Google queries (`"What is <name>?"` / `"<name> nedir?"`) in the default browser (`CREATE_NO_WINDOW` on Windows) |
 
-All scanning, Git checks, and cleanup computation stay local on the host machine. Zero telemetry or background HTTP requests exist; the default browser is opened only when you explicitly click **Search** (`Araştır`) on an item.
+All scanning, Git checks, and cleanup computation work completely offline on the host machine with zero telemetry or background HTTP requests. Sweep contacts `api.github.com` only when you explicitly run a manual update check in Settings, and opens the default browser only when you click **Search** (`Araştır`) on an item.
 
 ---
 
